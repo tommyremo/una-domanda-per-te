@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ho una domanda per te 💌</title>
+
+<!-- Anteprima del link su WhatsApp -->
+<meta property="og:title" content="Ho una domanda per te 💌">
+<meta property="og:description" content="Ci vogliono 30 secondi. Promesso.">
+<meta property="og:type" content="website">
+<!-- Se vuoi un'immagine nell'anteprima: caricala nel repo e metti l'URL ASSOLUTO qui sotto -->
+<!-- <meta property="og:image" content="https://TUOUSERNAME.github.io/NOMEREPO/anteprima.jpg"> -->
+<meta name="theme-color" content="#f7f1ea">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg:#f7f1ea;
+    --card:#fffaf5;
+    --ink:#2b1d1a;
+    --muted:#7d6a63;
+    --line:#e7d9cc;
+    --accent:#b23a48;
+    --accent-soft:#f6e1e2;
+    --accent-ink:#ffffff;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink)}
+  body{font-family:"DM Sans",system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.45}
+  button,input,textarea{font:inherit;color:inherit}
+
+  .app{max-width:460px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:0 20px}
+
+  header{display:flex;align-items:center;gap:12px;height:64px;flex-shrink:0}
+  .back{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;font-size:18px;flex-shrink:0}
+  .back[hidden]{visibility:hidden;display:grid}
+  .progress{flex:1;height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+  .progress > i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .4s ease}
+  .progress[hidden]{visibility:hidden;display:block}
+
+  main{flex:1;display:flex;flex-direction:column}
+  .screen{flex:1;display:flex;flex-direction:column;animation:in .35s ease both}
+  @keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+  .content{flex:1;padding-top:8px;padding-bottom:12px}
+  .center{display:flex;flex-direction:column;justify-content:center;text-align:center}
+  .kicker{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:600;margin:0 0 10px}
+  h1{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:34px;line-height:1.12;margin:0 0 10px;letter-spacing:-.01em}
+  h1 em{font-style:italic;font-weight:500;color:var(--accent)}
+  .sub{color:var(--muted);margin:0 0 24px}
+  .big-emoji{font-size:64px;line-height:1;margin-bottom:18px}
+  .hello{font-family:"Fraunces",Georgia,serif;font-weight:500;font-size:48px;line-height:1.05;margin:0 0 14px;letter-spacing:-.015em}
+  .hello em{font-style:italic;color:var(--accent)}
+  .h-intro{font-size:28px}
+  .sign{font-family:"Fraunces",Georgia,serif;font-style:italic;color:var(--muted);margin-top:4px}
+
+  /* opzioni */
+  .options{display:grid;gap:10px}
+  .opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:15px 16px;border-radius:var(--radius);border:1.5px solid var(--line);background:var(--card);cursor:pointer;transition:border-color .15s,background .15s,transform .1s}
+  .opt:active{transform:scale(.985)}
+  .opt .tick{margin-left:auto;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:13px;color:transparent;flex-shrink:0;transition:all .15s}
+  .opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+  .opt.sel .tick{background:var(--accent);border-color:var(--accent);color:#fff}
+  .other{margin-top:10px}
+  .field{width:100%;padding:14px 16px;border-radius:var(--radius);border:1.5px solid var(--line);background:var(--card);outline:none;resize:none}
+  .field:focus{border-color:var(--accent)}
+
+  /* sì / no */
+  .yesno{display:flex;flex-direction:column;gap:12px;align-items:stretch;position:relative}
+  .btn-no.flee{position:fixed;width:auto;padding:12px 22px;font-size:16px;z-index:20;white-space:nowrap;
+    background:var(--card);transition:left .28s cubic-bezier(.3,1.4,.5,1),top .28s cubic-bezier(.3,1.4,.5,1)}
+
+  /* calendario */
+  .cal{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);padding:14px}
+  .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .cal-head strong{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:19px;text-transform:capitalize}
+  .cal-nav{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:transparent;cursor:pointer}
+  .cal-nav:disabled{opacity:.3;cursor:default}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+  .cal-dow{font-size:12px;color:var(--muted);padding:4px 0;font-weight:600}
+  .day{aspect-ratio:1;border:none;background:transparent;border-radius:12px;font-size:15px;color:#c8b8ad;position:relative;cursor:default}
+  .day.on{color:var(--ink);font-weight:600;cursor:pointer;background:var(--accent-soft)}
+  .day.on::after{content:"";position:absolute;bottom:6px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--accent)}
+  .day.sel{background:var(--accent);color:#fff}
+  .day.sel::after{background:#fff}
+  .slots{margin-top:16px}
+  .slots-title{font-size:14px;color:var(--muted);margin:0 0 8px;text-transform:capitalize}
+  .empty{background:var(--card);border:1.5px dashed var(--line);border-radius:var(--radius);padding:20px;text-align:center;color:var(--muted)}
+
+  /* riepilogo */
+  .summary{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);padding:6px 16px}
+  .row{padding:12px 0;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:none}
+  .row .k{font-size:13px;color:var(--muted)}
+  .row .v{font-weight:500}
+
+  .error{margin-top:14px;padding:12px 14px;border-radius:14px;background:#fde8e8;color:#8a1f2b;font-size:15px}
+
+  /* footer */
+  footer{position:sticky;bottom:0;padding:16px 0 calc(16px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,rgba(247,241,234,0),var(--bg) 30%);display:flex;flex-direction:column;gap:10px}
+  .btn{width:100%;padding:16px 20px;border-radius:99px;border:1.5px solid var(--ink);background:var(--ink);color:#fff;font-weight:600;font-size:17px;cursor:pointer;transition:opacity .15s,transform .1s}
+  .btn:active{transform:scale(.98)}
+  .btn:disabled{opacity:.3;cursor:default}
+  .btn.accent{background:var(--accent);border-color:var(--accent)}
+  .btn.ghost{background:transparent;color:var(--ink)}
+  .link{background:none;border:none;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:15px;padding:6px}
+
+  /* cuori finali */
+  .heart{position:fixed;top:-40px;font-size:22px;pointer-events:none;animation:fall linear forwards;z-index:10}
+  @keyframes fall{to{transform:translateY(110vh) rotate(var(--r));opacity:.2}}
+  @media (prefers-reduced-motion: reduce){.screen{animation:none}.heart{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <button class="back" id="back" aria-label="Indietro" hidden>←</button>
+    <div class="progress" id="progress" hidden><i></i></div>
+  </header>
+  <main id="main"></main>
+</div>
+
+<script>
+/* ============================================================
+   CONFIGURAZIONE — modifica solo questa parte
+   ============================================================ */
+const CONFIG = {
+  TELEGRAM_TOKEN:   "9071864052:AAF0XYfiB4UYRiFYbDVwCl9t_bhf_Whmvns",
+  TELEGRAM_CHAT_ID: "446751852",
+
+  MIO_NOME: "Tommy",
+  SUO_NOME: "Alessia",
+  LUOGO_EVENTO: "Torino",     // finisce nell'evento del calendario (può essere vuoto)
+  FUSO_ORARIO: "Europe/Rome",
+
+  // Solo questi slot saranno selezionabili nel calendario.
+  // Gli slot già passati spariscono da soli. "fine" dopo mezzanotte va bene (es. "00:30").
+  // testo = cosa vede lei sul pulsante; durata = ore dell'evento nel calendario (default 3)
+  SLOT: [
+    { data: "2026-12-09", inizio: "20:00", testo: "Dopo le 20" },
+    { data: "2026-12-11", inizio: "17:30", testo: "Dopo lavoro" },
+    { data: "2026-12-11", inizio: "19:00", testo: "Dopo le 19" },
+    { data: "2026-12-13", inizio: "15:00", testo: "Dopo le 15" },
+    { data: "2026-12-13", inizio: "19:00", testo: "Dopo le 19" },
+    { data: "2026-12-14", inizio: "17:30", testo: "Dopo lavoro" },
+    { data: "2026-12-14", inizio: "19:00", testo: "Dopo le 19" },
+    { data: "2026-12-16", inizio: "20:00", testo: "Dopo le 20" },
+    { data: "2026-12-18", inizio: "17:30", testo: "Dopo lavoro" },
+    { data: "2026-12-18", inizio: "19:00", testo: "Dopo le 19" },
+  ],
+
+  // Tipi: "sino" (sì/no), "slot" (calendario), "scelta" (una sola),
+  //       "multi" (più scelte), "testo" (risposta libera)
+  // altro: true  → aggiunge un campo "altro" scrivibile
+  // facoltativa: true → si può saltare
+  DOMANDE: [
+    { id: "uscire", tipo: "sino", titolo: "Vuoi uscire con me?",
+      si: "Sì 😊", no: "Mhh magari un'altra volta" },
+
+    { id: "quando", tipo: "slot", titolo: "Quando ti andrebbe?",
+      sottotitolo: "Scegli l'opzione che preferisci." },
+
+    { id: "cosa", tipo: "multi", titolo: "Cosa ti va di fare?",
+      sottotitolo: "Puoi sceglierne più di una.",
+      opzioni: ["🍸 Aperitivo", "🫖 Tè / tisana", "🍽️ Cenetta", "🚶 Passeggiata in centro",
+                "🍿 Filmetto da me", "🎬 Cinema", "✨ Sorpresa"],
+      altro: true, altroPlaceholder: "Altro… proponi tu" },
+
+    { id: "mangiare", tipo: "multi", titolo: "Cosa ti va di mangiare?",
+      opzioni: ["🍕 Pizza", "🍣 Sushi", "🥡 Cinese", "🍷 Piemontese", "🍝 Italiano",
+                "🌮 Messicano", "✨ Sorpresa"],
+      altro: true, altroPlaceholder: "Altro… proponi tu" },
+
+    { id: "note", tipo: "testo", titolo: "Qualcosa che dovrei sapere?",
+      sottotitolo: "Allergie, idee, desideri…",
+      placeholder: "Dimmi…", facoltativa: true },
+  ],
+
+  TESTI: {
+    introTitolo: "Ho una domanda per te",
+    introSotto:  "Ci vogliono 30 secondi. Promesso.",
+    introBottone: "Iniziamo",
+    noTitolo: "Nessun problema 🙂",
+    noSotto:  "Grazie per la sincerità. Mi ha fatto comunque piacere chiedertelo.",
+    fineTitolo: "Allora è deciso!",
+    titoloEvento: "Uscita con Tommy 💛",
+  },
+};
+/* ============================================================
+   Da qui in giù non serve toccare niente
+   ============================================================ */
+
+const $main = document.getElementById("main");
+const $back = document.getElementById("back");
+const $progress = document.getElementById("progress");
+
+const state = { step: 0, answers: {}, history: [] };
+const DOMANDE = CONFIG.DOMANDE;
+// step: 0 = intro, 1..N = domande, N+1 = riepilogo, "fine" / "no"
+const RIEPILOGO = DOMANDE.length + 1;
+
+/* ---------- utilità ---------- */
+function h(tag, attrs = {}, ...children) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2).toLowerCase(), v);
+    else if (k === "text") el.textContent = v;
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of children.flat()) {
+    if (c == null || c === false) continue;
+    el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return el;
+}
+const pad = n => String(n).padStart(2, "0");
+const parseDate = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const fmtGiorno = s => parseDate(s).toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long" });
+const maiuscola = t => t.charAt(0).toUpperCase() + t.slice(1);
+const testoSlot = sl => sl.testo || `Dalle ${sl.inizio}`;
+const fmtSlot = sl => `${fmtGiorno(sl.data)}, ${testoSlot(sl).toLowerCase()}`;
+
+function zonedToUtc(dateStr, timeStr, tz, addDays = 0) {
+  const [y, mo, d] = dateStr.split("-").map(Number);
+  const [hh, mi] = timeStr.split(":").map(Number);
+  const guess = Date.UTC(y, mo - 1, d + addDays, hh, mi);
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit",
+    day: "2-digit", hour: "2-digit", minute: "2-digit"
+  }).formatToParts(new Date(guess));
+  const g = Object.fromEntries(parts.map(p => [p.type, p.value]));
+  const asTz = Date.UTC(+g.year, +g.month - 1, +g.day, +g.hour % 24, +g.minute);
+  return new Date(guess - (asTz - guess));
+}
+function slotRange(sl) {
+  const start = zonedToUtc(sl.data, sl.inizio, CONFIG.FUSO_ORARIO);
+  let end;
+  if (sl.fine) {
+    end = zonedToUtc(sl.data, sl.fine, CONFIG.FUSO_ORARIO);
+    if (end <= start) end = zonedToUtc(sl.data, sl.fine, CONFIG.FUSO_ORARIO, 1);
+  } else {
+    end = new Date(start.getTime() + (sl.durata || 3) * 3600e3);
+  }
+  return { start, end };
+}
+function slotFuturi() {
+  const now = new Date();
+  return CONFIG.SLOT
+    .filter(sl => slotRange(sl).start > now)
+    .sort((a, b) => slotRange(a).start - slotRange(b).start);
+}
+
+/* ---------- risposte in forma leggibile ---------- */
+function testoRisposta(q) {
+  const a = state.answers[q.id];
+  if (q.tipo === "sino") return a === true ? "Sì" : a === false ? "No" : "";
+  if (q.tipo === "slot") return a ? fmtSlot(a) : "";
+  if (q.tipo === "multi") {
+    const list = [...(a?.scelte || [])];
+    if (a?.altro?.trim()) list.push(a.altro.trim());
+    return list.join(", ");
+  }
+  if (q.tipo === "scelta") return a?.altro?.trim() ? a.altro.trim() : (a?.scelta || "");
+  if (q.tipo === "testo") return (a || "").trim();
+  return "";
+}
+function valida(q) {
+  if (q.facoltativa) return true;
+  return testoRisposta(q).length > 0;
+}
+
+/* ---------- Telegram ---------- */
+function contatoreInvii() {
+  try {
+    const n = Number(localStorage.getItem("invii") || 0) + 1;
+    localStorage.setItem("invii", String(n));
+    return n;
+  } catch { return null; }
+}
+function messaggioTelegram() {
+  const n = contatoreInvii();
+  const righe = [`💌 Nuova risposta${n ? ` (compilazione n° ${n} da quel telefono)` : ""}`, ""];
+  for (const q of DOMANDE) {
+    if (state.answers.uscire === false && q.id !== "uscire") continue;
+    const t = testoRisposta(q);
+    if (q.facoltativa && !t) continue;
+    righe.push(`▫️ ${q.titolo}`, `   ${t || "—"}`);
+  }
+  righe.push("", `🕐 ${new Date().toLocaleString("it-IT", { timeZone: CONFIG.FUSO_ORARIO, dateStyle: "short", timeStyle: "short" })}`);
+  return righe.join("\n");
+}
+async function inviaTelegram(testo) {
+  const url = `https://api.telegram.org/bot${CONFIG.TELEGRAM_TOKEN}/sendMessage`;
+  const body = new URLSearchParams({ chat_id: CONFIG.TELEGRAM_CHAT_ID, text: testo });
+  let res;
+  try {
+    res = await fetch(url, { method: "POST", body });
+  } catch (e) {
+    // errore di rete/CORS: riprova senza leggere la risposta
+    try { await fetch(url, { method: "POST", body, mode: "no-cors" }); return true; }
+    catch { return false; }
+  }
+  try {
+    const j = await res.json();
+    if (!j.ok) console.error("Telegram:", j.description);
+    return !!j.ok;
+  } catch { return res.ok; }
+}
+
+/* ---------- Calendario (Google + .ics) ---------- */
+function dettagliEvento() {
+  const righe = [];
+  for (const q of DOMANDE) {
+    if (q.tipo === "sino" || q.tipo === "slot") continue;
+    const t = testoRisposta(q);
+    if (t) righe.push(`${q.titolo} ${t}`);
+  }
+  return righe.join("\n");
+}
+function linkGoogle(sl) {
+  const { start, end } = slotRange(sl);
+  const z = d => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const p = new URLSearchParams({
+    action: "TEMPLATE", text: CONFIG.TESTI.titoloEvento,
+    dates: `${z(start)}/${z(end)}`, details: dettagliEvento(),
+  });
+  if (CONFIG.LUOGO_EVENTO) p.set("location", CONFIG.LUOGO_EVENTO);
+  return "https://calendar.google.com/calendar/render?" + p.toString();
+}
+function fileIcs(sl) {
+  const { start, end } = slotRange(sl);
+  const z = d => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const esc = s => String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+  return [
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Invito//IT", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+    "BEGIN:VEVENT",
+    `UID:${Date.now()}-${Math.random().toString(36).slice(2)}@invito`,
+    `DTSTAMP:${z(new Date())}`,
+    `DTSTART:${z(start)}`,
+    `DTEND:${z(end)}`,
+    `SUMMARY:${esc(CONFIG.TESTI.titoloEvento)}`,
+    `DESCRIPTION:${esc(dettagliEvento())}`,
+    CONFIG.LUOGO_EVENTO ? `LOCATION:${esc(CONFIG.LUOGO_EVENTO)}` : null,
+    "BEGIN:VALARM", "TRIGGER:-PT2H", "ACTION:DISPLAY", "DESCRIPTION:Tra 2 ore!", "END:VALARM",
+    "END:VEVENT", "END:VCALENDAR"
+  ].filter(Boolean).join("\r\n");
+}
+const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+function scaricaIcs(sl) {
+  const ics = fileIcs(sl);
+  if (isIOS()) {
+    // su iPhone apre direttamente "Aggiungi al Calendario"
+    window.location.href = "data:text/calendar;charset=utf-8," + encodeURIComponent(ics);
+    return;
+  }
+  const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+  const a = h("a", { href: URL.createObjectURL(blob), download: "appuntamento.ics" });
+  document.body.append(a); a.click(); a.remove();
+}
+
+/* ---------- navigazione ---------- */
+function vai(step) { state.history.push(state.step); state.step = step; render(); }
+function indietro() { if (state.history.length) { state.step = state.history.pop(); render(); } }
+$back.addEventListener("click", indietro);
+
+function aggiornaHeader() {
+  const s = state.step;
+  const inDomande = typeof s === "number" && s >= 1 && s <= RIEPILOGO;
+  $back.hidden = !inDomande;
+  $progress.hidden = !inDomande;
+  if (inDomande) $progress.firstElementChild.style.width = `${(s / RIEPILOGO) * 100}%`;
+}
+
+function render() {
+  document.querySelectorAll("body > .btn-no").forEach(el => el.remove());
+  aggiornaHeader();
+  window.scrollTo(0, 0);
+  const s = state.step;
+  let screen;
+  if (s === 0) screen = schermoIntro();
+  else if (s === "no") screen = schermoNo();
+  else if (s === "fine") screen = schermoFine();
+  else if (s === RIEPILOGO) screen = schermoRiepilogo();
+  else screen = schermoDomanda(DOMANDE[s - 1]);
+  $main.replaceChildren(screen);
+}
+
+/* ---------- schermate ---------- */
+function schermoIntro() {
+  return h("div", { class: "screen" },
+    h("div", { class: "content center" },
+      h("div", { class: "big-emoji", text: "💌" }),
+      h("p", { class: "hello" }, "Ciao ", CONFIG.SUO_NOME ? h("em", { text: CONFIG.SUO_NOME }) : null),
+      h("h1", { class: "h-intro" }, CONFIG.TESTI.introTitolo.replace(/\s\S+$/, " "), h("em", { text: CONFIG.TESTI.introTitolo.split(" ").pop() })),
+      h("p", { class: "sub", text: CONFIG.TESTI.introSotto }),
+      h("p", { class: "sign", text: `— ${CONFIG.MIO_NOME}` })
+    ),
+    h("footer", {}, h("button", { class: "btn accent", onclick: () => vai(1), text: CONFIG.TESTI.introBottone }))
+  );
+}
+
+function intestazione(q, i) {
+  return [
+    h("p", { class: "kicker", text: `Domanda ${i} di ${DOMANDE.length}` }),
+    h("h1", { text: q.titolo }),
+    q.sottotitolo ? h("p", { class: "sub", text: q.sottotitolo }) : h("div", { style: "height:14px" }),
+  ];
+}
+
+function schermoDomanda(q) {
+  const i = DOMANDE.indexOf(q) + 1;
+  const prossimo = () => vai(state.step + 1);
+  if (q.tipo === "sino") return domandaSiNo(q, i);
+
+  const avanti = h("button", { class: "btn", text: q.facoltativa && !testoRisposta(q) ? "Salta" : "Avanti", onclick: prossimo });
+  const aggiorna = () => {
+    avanti.disabled = !valida(q);
+    if (q.facoltativa) avanti.textContent = testoRisposta(q) ? "Avanti" : "Salta";
+  };
+
+  let corpo;
+  if (q.tipo === "slot") corpo = corpoSlot(q, aggiorna);
+  else if (q.tipo === "multi" || q.tipo === "scelta") corpo = corpoOpzioni(q, aggiorna);
+  else if (q.tipo === "testo") corpo = corpoTesto(q, aggiorna);
+
+  aggiorna();
+  return h("div", { class: "screen" },
+    h("div", { class: "content" }, intestazione(q, i), corpo),
+    h("footer", {}, avanti)
+  );
+}
+
+function domandaSiNo(q, i) {
+  let n = 0, ultimaFuga = 0;
+  const si = h("button", {
+    class: "btn accent", text: q.si || "Sì",
+    onclick: () => {
+      if (Date.now() - ultimaFuga < 400) return; // tocco destinato al "no" appena scappato
+      state.answers[q.id] = true; vai(state.step + 1);
+    }
+  });
+  // Il "no" scappa per tutto lo schermo e non si lascia mai prendere
+  const frasi = ["Sicura? 🥺", "Prendimi se ci riesci", "Troppo lenta 😏", "Il sì è lì 👆",
+                 "Quasi!", "Non ci pensare nemmeno", "Riprova…", "Ops 🙈", "Nope", "Ancora?"];
+  const no = h("button", { class: "btn ghost btn-no", type: "button", text: q.no || "No" });
+  const scappa = e => {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    if (Date.now() - ultimaFuga < 250) return; // un tocco genera più eventi: una fuga sola
+    ultimaFuga = Date.now();
+    const prima = no.getBoundingClientRect();
+    if (!no.classList.contains("flee")) {
+      no.classList.add("flee");
+      no.style.left = prima.left + "px";
+      no.style.top = prima.top + "px";
+      no.replaceWith(h("div", { style: `height:${prima.height}px;flex-shrink:0` })); // il Sì resta dov'è
+      document.body.append(no); // fuori dalla schermata animata, così è libero su tutto lo schermo
+      no.offsetWidth; // forza il layout così parte l'animazione
+    }
+    no.textContent = frasi[n++ % frasi.length];
+    const W = window.innerWidth, H = window.innerHeight, m = 16;
+    const bw = no.offsetWidth, bh = no.offsetHeight;
+    const vietato = si.getBoundingClientRect();
+    const px = e?.touches?.[0]?.clientX ?? e?.clientX ?? prima.left + bw / 2;
+    const py = e?.touches?.[0]?.clientY ?? e?.clientY ?? prima.top + bh / 2;
+    let x, y;
+    for (let t = 0; t < 40; t++) {
+      x = m + Math.random() * Math.max(0, W - bw - 2 * m);
+      y = m + 60 + Math.random() * Math.max(0, H - bh - 2 * m - 60);
+      const sopraSi = x < vietato.right + 8 && x + bw > vietato.left - 8 && y < vietato.bottom + 8 && y + bh > vietato.top - 8;
+      const lontano = Math.hypot(x + bw / 2 - px, y + bh / 2 - py) > Math.min(W, H) * 0.4;
+      if (!sopraSi && lontano) break;
+    }
+    no.style.left = x + "px";
+    no.style.top = y + "px";
+  };
+  // scappa solo quando viene cliccato/toccato (non al passaggio del mouse)
+  no.addEventListener("touchstart", scappa, { passive: false });
+  no.addEventListener("pointerdown", scappa);
+  no.addEventListener("click", scappa);
+  return h("div", { class: "screen" },
+    h("div", { class: "content center" },
+      h("div", { class: "big-emoji", text: "🌹" }),
+      h("p", { class: "kicker", text: `Domanda ${i} di ${DOMANDE.length}` }),
+      h("h1", { text: q.titolo }),
+      h("p", { class: "sub", text: q.sottotitolo || "" })
+    ),
+    h("footer", {}, h("div", { class: "yesno" }, si, no))
+  );
+}
+
+function corpoOpzioni(q, aggiorna) {
+  const multi = q.tipo === "multi";
+  const a = state.answers[q.id] || (state.answers[q.id] = multi ? { scelte: [], altro: "" } : { scelta: "", altro: "" });
+  const wrap = h("div", { class: "options" });
+  const disegna = () => {
+    wrap.replaceChildren(...q.opzioni.map(op => {
+      const sel = multi ? a.scelte.includes(op) : a.scelta === op;
+      return h("button", {
+        class: "opt" + (sel ? " sel" : ""), type: "button",
+        onclick: () => {
+          if (multi) a.scelte = sel ? a.scelte.filter(x => x !== op) : [...a.scelte, op];
+          else { a.scelta = sel ? "" : op; a.altro = ""; if (altroInput) altroInput.value = ""; }
+          disegna(); aggiorna();
+        }
+      }, h("span", { text: op }), h("span", { class: "tick", text: "✓" }));
+    }));
+  };
+  let altroInput = null;
+  if (q.altro) {
+    altroInput = h("input", {
+      class: "field other", type: "text", placeholder: q.altroPlaceholder || "Altro… scrivi tu", value: a.altro || "",
+      oninput: e => { a.altro = e.target.value; if (!multi && a.altro) { a.scelta = ""; disegna(); } aggiorna(); }
+    });
+  }
+  disegna();
+  return h("div", {}, wrap, altroInput);
+}
+
+function corpoTesto(q, aggiorna) {
+  return h("textarea", {
+    class: "field", rows: 5, placeholder: q.placeholder || "",
+    oninput: e => { state.answers[q.id] = e.target.value; aggiorna(); }
+  }, state.answers[q.id] || "");
+}
+
+function corpoSlot(q, aggiorna) {
+  const slots = slotFuturi();
+  if (!slots.length) {
+    return h("div", { class: "empty" },
+      "Ops, gli slot che avevo segnato sono già passati 😅", h("br"), `Scrivimi tu e ci mettiamo d'accordo!`);
+  }
+  const perGiorno = {};
+  for (const sl of slots) (perGiorno[sl.data] ||= []).push(sl);
+  const mesi = [...new Set(slots.map(sl => sl.data.slice(0, 7)))];
+
+  const sel = state.answers[q.id];
+  let giornoSel = sel ? sel.data : null;
+  let meseIdx = Math.max(0, mesi.indexOf((giornoSel || slots[0].data).slice(0, 7)));
+
+  const wrap = h("div");
+  const disegna = () => {
+    const [y, m] = mesi[meseIdx].split("-").map(Number);
+    const primo = new Date(y, m - 1, 1);
+    const giorniMese = new Date(y, m, 0).getDate();
+    const offset = (primo.getDay() + 6) % 7;
+    const titolo = primo.toLocaleDateString("it-IT", { month: "long", year: "numeric" });
+
+    const grid = h("div", { class: "cal-grid" },
+      ["L", "M", "M", "G", "V", "S", "D"].map(d => h("div", { class: "cal-dow", text: d })),
+      Array.from({ length: offset }, () => h("div")),
+      Array.from({ length: giorniMese }, (_, k) => {
+        const ds = `${y}-${pad(m)}-${pad(k + 1)}`;
+        const on = !!perGiorno[ds];
+        return h("button", {
+          class: "day" + (on ? " on" : "") + (ds === giornoSel ? " sel" : ""),
+          type: "button", disabled: !on, text: String(k + 1),
+          "aria-label": on ? fmtGiorno(ds) : null,
+          onclick: () => {
+            giornoSel = ds;
+            const unico = perGiorno[ds].length === 1 ? perGiorno[ds][0] : null;
+            if (unico) state.answers[q.id] = unico;
+            else if (state.answers[q.id]?.data !== ds) delete state.answers[q.id];
+            disegna(); aggiorna();
+            requestAnimationFrame(() => wrap.querySelector(".slots")?.scrollIntoView({ behavior: "smooth", block: "center" }));
+          }
+        });
+      })
+    );
+
+    const cal = h("div", { class: "cal" },
+      h("div", { class: "cal-head" },
+        h("button", { class: "cal-nav", type: "button", disabled: meseIdx === 0, "aria-label": "Mese precedente", text: "‹", onclick: () => { meseIdx--; disegna(); } }),
+        h("strong", { text: titolo }),
+        h("button", { class: "cal-nav", type: "button", disabled: meseIdx === mesi.length - 1, "aria-label": "Mese successivo", text: "›", onclick: () => { meseIdx++; disegna(); } })
+      ),
+      grid
+    );
+
+    let lista = null;
+    if (giornoSel && perGiorno[giornoSel]) {
+      const cur = state.answers[q.id];
+      lista = h("div", { class: "slots" },
+        h("p", { class: "slots-title", text: fmtGiorno(giornoSel) }),
+        h("div", { class: "options" }, perGiorno[giornoSel].map(sl => {
+          const isSel = cur && cur.data === sl.data && cur.inizio === sl.inizio;
+          return h("button", {
+            class: "opt" + (isSel ? " sel" : ""), type: "button",
+            onclick: () => { state.answers[q.id] = sl; disegna(); aggiorna(); }
+          }, h("strong", { text: testoSlot(sl) }),
+             h("span", { class: "tick", text: "✓" }));
+        }))
+      );
+    } else {
+      lista = h("p", { class: "sub", style: "margin-top:14px;text-align:center", text: "Tocca un giorno evidenziato 👆" });
+    }
+    wrap.replaceChildren(cal, lista);
+  };
+  disegna();
+  return wrap;
+}
+
+function schermoRiepilogo() {
+  const errore = h("div");
+  const invia = h("button", { class: "btn accent", text: "Invia ❤️" });
+  invia.addEventListener("click", async () => {
+    invia.disabled = true; invia.textContent = "Invio in corso…";
+    errore.replaceChildren();
+    const ok = await inviaTelegram(messaggioTelegram());
+    if (ok) { vai("fine"); return; }
+    invia.disabled = false; invia.textContent = "Riprova";
+    errore.replaceChildren(h("div", { class: "error", text: "Non sono riuscito a inviare 😕 Controlla la connessione e riprova." }));
+  });
+  const righe = DOMANDE.filter(q => q.tipo !== "sino").map(q => {
+    const t = testoRisposta(q);
+    if (q.facoltativa && !t) return null;
+    return h("div", { class: "row" }, h("div", { class: "k", text: q.titolo }), h("div", { class: "v", text: t || "—" }));
+  });
+  return h("div", { class: "screen" },
+    h("div", { class: "content" },
+      h("p", { class: "kicker", text: "Quasi fatto" }),
+      h("h1", { text: "Ricapitolando…" }),
+      h("div", { style: "height:14px" }),
+      h("div", { class: "summary" }, righe),
+      errore
+    ),
+    h("footer", {}, invia)
+  );
+}
+
+function pioggiaDiCuori() {
+  const emoji = ["💛", "❤️", "💕", "✨", "🌹"];
+  for (let i = 0; i < 28; i++) {
+    const s = h("span", { class: "heart", text: emoji[i % emoji.length] });
+    s.style.left = Math.random() * 100 + "vw";
+    s.style.animationDuration = 2.5 + Math.random() * 2.5 + "s";
+    s.style.animationDelay = Math.random() * 1.2 + "s";
+    s.style.setProperty("--r", (Math.random() * 360 - 180) + "deg");
+    document.body.append(s);
+    setTimeout(() => s.remove(), 6000);
+  }
+}
+
+function schermoFine() {
+  const qSlot = DOMANDE.find(q => q.tipo === "slot");
+  const sl = qSlot && state.answers[qSlot.id];
+  setTimeout(pioggiaDiCuori, 150);
+  const ricomincia = () => { state.answers = {}; state.history = []; state.step = 0; render(); };
+  return h("div", { class: "screen" },
+    h("div", { class: "content center" },
+      h("div", { class: "big-emoji", text: "🥰" }),
+      h("h1", { text: CONFIG.TESTI.fineTitolo }),
+      h("p", { class: "sub", text: sl ? maiuscola(`${fmtGiorno(sl.data)}, dalle ${sl.inizio}`) : "Ti scrivo presto!" }),
+      h("p", { class: "sign", text: `— ${CONFIG.MIO_NOME}` })
+    ),
+    h("footer", {},
+      sl ? h("button", { class: "btn accent", onclick: () => scaricaIcs(sl) }, "🗓️ Salva nel calendario") : null,
+      h("button", { class: "link", onclick: ricomincia, text: "Ricomincia" })
+    )
+  );
+}
+
+function schermoNo() {
+  const stato = h("p", { class: "sub", style: "font-size:14px", text: "" });
+  (async () => {
+    const ok = await inviaTelegram(messaggioTelegram());
+    if (!ok) stato.textContent = "(Non sono riuscito a mandarmi la risposta, ma va bene così.)";
+  })();
+  return h("div", { class: "screen" },
+    h("div", { class: "content center" },
+      h("div", { class: "big-emoji", text: "🙂" }),
+      h("h1", { text: CONFIG.TESTI.noTitolo }),
+      h("p", { class: "sub", text: CONFIG.TESTI.noSotto }),
+      stato
+    ),
+    h("footer", {}, h("button", { class: "link", onclick: indietro, text: "Ho sbagliato a premere 🙈" }))
+  );
+}
+
+render();
+</script>
+</body>
+</html>
