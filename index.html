@@ -188,7 +188,7 @@ const CONFIG = {
     noTitolo: "Nessun problema 🙂",
     noSotto:  "Grazie per la sincerità. Mi ha fatto comunque piacere chiedertelo.",
     fineTitolo: "Allora è deciso!",
-    titoloEvento: "Uscita con Tommy 💛",
+    titoloEvento: "Uscita con Tommy❤️",
   },
 };
 /* ============================================================
@@ -355,15 +355,9 @@ function fileIcs(sl) {
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 function scaricaIcs(sl) {
-  const ics = fileIcs(sl);
-  if (isIOS()) {
-    // su iPhone apre direttamente "Aggiungi al Calendario"
-    window.location.href = "data:text/calendar;charset=utf-8," + encodeURIComponent(ics);
-    return;
-  }
-  const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
-  const a = h("a", { href: URL.createObjectURL(blob), download: "appuntamento.ics" });
-  document.body.append(a); a.click(); a.remove();
+  // Apre un vero file .ics ospitato insieme alla pagina (cartella "calendario/"):
+  // su iPhone compare direttamente il foglio "Aggiungi al Calendario".
+  window.location.href = `calendario/${sl.data}-${sl.inizio.replace(":", "")}.ics`;
 }
 
 /* ---------- navigazione ---------- */
