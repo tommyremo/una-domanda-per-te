@@ -355,9 +355,16 @@ function fileIcs(sl) {
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) ||
   (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 function scaricaIcs(sl) {
-  // Apre un vero file .ics ospitato insieme alla pagina (cartella "calendario/"):
-  // su iPhone compare direttamente il foglio "Aggiungi al Calendario".
-  window.location.href = `calendario/${sl.data}-${sl.inizio.replace(":", "")}.ics`;
+  const file = `calendario/${sl.data}-${sl.inizio.replace(":", "")}.ics`;
+  const ua = navigator.userAgent;
+  // Browser interni delle app (WhatsApp, Instagram…) e Chrome su iPhone non aprono i file
+  // del calendario: in quel caso apriamo lo stesso file direttamente in Safari.
+  const inAppIOS = isIOS() && (!/Safari\//.test(ua) || /CriOS|FxiOS|EdgiOS|GSA|Instagram|FBAN|FBAV|WhatsApp/.test(ua));
+  if (inAppIOS && location.protocol === "https:") {
+    window.location.href = "x-safari-" + new URL(file, location.href).href;
+    return;
+  }
+  window.location.href = file;
 }
 
 /* ---------- navigazione ---------- */
@@ -655,7 +662,13 @@ function schermoFine() {
       h("p", { class: "sign", text: `— ${CONFIG.MIO_NOME}` })
     ),
     h("footer", {},
-      sl ? h("button", { class: "btn accent", onclick: () => scaricaIcs(sl) }, "🗓️ Salva nel calendario") : null,
+      sl ? h("button", { class: "btn accent", onclick: e => {
+        scaricaIcs(sl);
+        const aiuto = e.currentTarget.nextElementSibling;
+        setTimeout(() => { if (aiuto) aiuto.hidden = false; }, 2500);
+      } }, "🗓️ Salva nel calendario") : null,
+      sl ? h("p", { class: "sub", hidden: true, style: "font-size:14px;margin:0;text-align:center",
+        text: "Non si apre? Apri questo link in Safari e riprova 🙂" }) : null,
       h("button", { class: "link", onclick: ricomincia, text: "Ricomincia" })
     )
   );
